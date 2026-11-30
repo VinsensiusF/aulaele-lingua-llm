@@ -1,0 +1,63 @@
+@import "tailwindcss";
+
+:root {
+  --background: #fbfaf7;
+  --foreground: #1c1b19;
+  --surface: #ffffff;
+  --soft: #f1efe9;
+  --line: #e2ded4;
+  --muted: #6b675e;
+  --accent: #c2410c;
+  --good: #15803d;
+  --bad: #b91c1c;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: #151412;
+    --foreground: #ece9e2;
+    --surface: #24221f;
+    --soft: #1e1c1a;
+    --line: #3a3732;
+    --muted: #a39e93;
+    --accent: #fb923c;
+    --good: #4ade80;
+    --bad: #f87171;
+  }
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-surface: var(--surface);
+  --color-soft: var(--soft);
+  --color-line: var(--line);
+  --color-muted: var(--muted);
+  --color-accent: var(--accent);
+  --color-good: var(--good);
+  --color-bad: var(--bad);
+  --font-sans: var(--font-geist-sans);
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+}
+
+@layer components {
+  .btn-primary {
+    @apply inline-flex items-center rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-white hover:opacity-90 disabled:opacity-40;
+  }
+  .btn-secondary {
+    @apply inline-flex items-center rounded-lg border border-line px-4 py-2 text-sm font-medium hover:bg-soft disabled:opacity-40;
+  }
+  .input {
+    @apply rounded-lg border border-line bg-surface px-3 py-1.5 outline-none focus:border-accent disabled:opacity-70;
+  }
+  .chip {
+    @apply inline-flex cursor-pointer items-center rounded-full border border-line bg-surface px-3 py-1.5 text-sm hover:border-accent disabled:cursor-default disabled:opacity-50;
+  }
+  .chip-on {
+    @apply border-accent bg-accent text-white;
+  }
+}

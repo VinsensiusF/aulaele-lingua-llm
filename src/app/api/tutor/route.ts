@@ -1,0 +1,38 @@
+import { getUnitContent } from "@/data/units";
+import { AiNotConfigured, chat, json, speakingSchema, type ChatTurn, type SpeakingReview } from "@/lib/ai";
+import { reviewSystem, tutorSystem } from "@/lib/prompts";
+import { clientIdFrom, takeAiCredit } from "@/lib/ratelimit";
+
+type Body = { unitId: string; scenarioId: string; turns: ChatTurn[]; mode: "reply" | "review" };
+
+export async function POST(req: Request) {
+  const body = (await req.json()) as Body;
+  const scenario = getUnitContent(body.unitId)?.speaking.find((s) => s.id === body.scenarioId);
+  if (!scenario) return Response.json({ error: "Unknown scenario" }, { status: 404 });
+
+  // Keep cost bounded: last 30 turns, 500 chars each.
+  const turns = (body.turns ?? []).slice(-30).map((t) => ({ role: t.role, text: String(t.text).slice(0, 500) }));
+
+  const credit = takeAiCredit(clientIdFrom(req));
+  if (!credit.ok) return Response.json({ error: "Daily AI limit reached. Drills still work; try again tomorrow." }, { status: 429 });
+
+  try {
+    if (body.mode === "review") {
+      const transcript = turns.map((t) => `${t.role === "tutor" ? "Tutor" : "Learner"}: ${t.text}`).join("\n");
+      const review = await json<SpeakingReview>(
+        reviewSystem(body.unitId),
+        `Scenario: ${scenario.goal}\nTarget language: ${scenario.targets.join(", ")}\n\nTranscript:\n${transcript}`,
+        speakingSchema,
+      );
+      return Response.json({ review });
+    }
+    // Gemini requires the conversation to start with a user turn; the opener is part of the system context.
+    const history: ChatTurn[] = [{ role: "user", text: "(El estudiante llega.)" }, ...turns];
+    const reply = await chat(tutorSystem(body.unitId, scenario), history);
+    return Response.json({ reply });
+  } catch (e) {
+    if (e instanceof AiNotConfigured) return Response.json({ error: "AI is not configured on this server (GEMINI_API_KEY missing)." }, { status: 503 });
+    console.error(e);
+    return Response.json({ error: "The AI tutor is unavailable right now. Please try again." }, { status: 502 });
+  }
+}

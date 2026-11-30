@@ -1,0 +1,42 @@
+# AulaELE
+
+A free Spanish course from A1 to DELE A2: grammar drills, readings with audio, AI-marked writing, and spoken conversations with an AI tutor.
+
+The syllabus (unit order, themes, grammar) follows the A1 and A2 levels of a standard ELE course. All lesson texts and exercises are original.
+
+## How it stays free
+
+| Part | Service | Cost |
+| --- | --- | --- |
+| App and API | Next.js on Vercel Hobby | Free (non-commercial) |
+| Sign-in and progress | Supabase free tier | Free up to 500 MB |
+| AI tutor and feedback | Gemini 2.5 Flash-Lite | Free tier, then about $0.10 / $0.40 per 1M tokens |
+| Voice | Browser Web Speech API | Free |
+| Drills, readings | Static content, graded in the browser | Free |
+
+Drills never call the AI. Only the speaking tutor and writing feedback do, and each user has a daily cap (`AI_DAILY_LIMIT_PER_USER`).
+
+## Run locally
+
+```bash
+npm install
+cp .env.example .env.local   # add GEMINI_API_KEY at minimum
+npm run dev
+```
+
+Without `GEMINI_API_KEY`, everything except writing feedback and the speaking tutor works. Without Supabase variables, progress is kept in the browser.
+
+## Set up sign-in (optional)
+
+1. Create a free project at supabase.com.
+2. Run `supabase/schema.sql` in the SQL editor.
+3. Copy the project URL and anon key into `.env.local`.
+4. Under Authentication → URL configuration, add `http://localhost:3000/auth/callback` (and your deployed URL later).
+
+## Adding a unit
+
+Unit metadata lives in `src/data/curriculum.ts`. Content lives in `src/data/units/<id>.ts` and is registered in `src/data/units/index.ts`. A unit appears as "Coming soon" until it has content.
+
+## Privacy note
+
+On Gemini's free tier, Google may use prompts to improve its products. Learner writing and speaking transcripts are sent to Gemini, so tell users this or switch to a paid key before a public launch.
