@@ -35,7 +35,7 @@ Without `GEMINI_API_KEY`, everything except writing feedback and the speaking tu
 
 ## Adding a unit
 
-Unit metadata lives in `src/data/curriculum.ts`. Content lives in `src/data/units/<id>.ts` and is registered in `src/data/units/index.ts`. A unit appears as "Coming soon" until it has content.
+Unit metadata lives in `src/data/curriculum.ts`. Content lives in `src/data/units/<id>.ts` and is registered in `src/data/units/index.ts`. Run `npm run check:content` after editing content to catch broken answers. The placement test is in `src/data/placement.ts` (one question per unit).
 
 ## Privacy note
 
