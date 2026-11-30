@@ -94,3 +94,38 @@ export type SpeakingReview = {
   corrections: { original: string; corrected: string; explanation: string }[];
   nextTip: string;
 };
+
+export const deleGradeSchema = {
+  type: Type.OBJECT,
+  properties: {
+    tasks: {
+      type: Type.ARRAY,
+      items: {
+        type: Type.OBJECT,
+        properties: {
+          taskId: { type: Type.STRING },
+          adequacy: { type: Type.INTEGER },
+          coherence: { type: Type.INTEGER },
+          accuracy: { type: Type.INTEGER },
+          range: { type: Type.INTEGER },
+          comment: { type: Type.STRING },
+          corrections: { type: Type.ARRAY, items: correction },
+        },
+        required: ["taskId", "adequacy", "coherence", "accuracy", "range", "comment", "corrections"],
+      },
+    },
+    summary: { type: Type.STRING },
+  },
+  required: ["tasks", "summary"],
+};
+
+export type DeleTaskGrade = {
+  taskId: string;
+  adequacy: number;
+  coherence: number;
+  accuracy: number;
+  range: number;
+  comment: string;
+  corrections: { original: string; corrected: string; explanation: string }[];
+};
+export type DeleGrade = { tasks: DeleTaskGrade[]; summary: string; points?: number };

@@ -37,13 +37,13 @@ export function recognitionSupported() {
   return Boolean(w.SpeechRecognition || w.webkitSpeechRecognition);
 }
 
-export function createRecognizer(onText: (text: string, final: boolean) => void, onEnd: () => void, onError: (e: string) => void) {
+export function createRecognizer(onText: (text: string, final: boolean) => void, onEnd: () => void, onError: (e: string) => void, continuous = false) {
   const w = window as unknown as Record<string, new () => Rec>;
   const Ctor = w.SpeechRecognition || w.webkitSpeechRecognition;
   const rec = new Ctor();
   rec.lang = "es-ES";
   rec.interimResults = true;
-  rec.continuous = false;
+  rec.continuous = continuous;
   rec.onresult = (e) => {
     let text = "";
     let final = false;
@@ -56,4 +56,23 @@ export function createRecognizer(onText: (text: string, final: boolean) => void,
   rec.onend = onEnd;
   rec.onerror = (e) => onError(e.error);
   return rec;
+}
+
+/** Reads a dialogue aloud, giving speaker B a different voice or pitch. */
+export function speakDialogue(lines: { speaker: "A" | "B"; text: string }[], onDone?: () => void) {
+  if (typeof window === "undefined" || !("speechSynthesis" in window)) return onDone?.();
+  window.speechSynthesis.cancel();
+  const voices = window.speechSynthesis.getVoices().filter((v) => v.lang.startsWith("es"));
+  const es = voices.filter((v) => v.lang === "es-ES");
+  const pool = es.length ? es : voices;
+  lines.forEach((l, i) => {
+    const u = new SpeechSynthesisUtterance(l.text);
+    u.lang = "es-ES";
+    u.rate = 0.92;
+    const v = pool.length > 1 ? pool[l.speaker === "A" ? 0 : 1] : pool[0];
+    if (v) u.voice = v;
+    if (pool.length < 2 && l.speaker === "B") u.pitch = 1.35;
+    if (i === lines.length - 1 && onDone) u.onend = () => onDone();
+    window.speechSynthesis.speak(u);
+  });
 }
