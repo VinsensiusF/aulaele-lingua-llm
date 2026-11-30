@@ -4,12 +4,17 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { UNITS } from "@/data/curriculum";
 import { getProgress, type ProgressMap } from "@/lib/progress";
+import { getPlacement } from "@/lib/placement-store";
 
 export default function CourseMap({ available }: { available: string[] }) {
   const [progress, setProgress] = useState<ProgressMap>({});
+  const [start, setStart] = useState<string | null>(null);
 
   useEffect(() => {
-    const load = () => setProgress(getProgress());
+    const load = () => {
+      setProgress(getProgress());
+      setStart(getPlacement()?.unitId ?? null);
+    };
     load();
     window.addEventListener("st-progress", load);
     return () => window.removeEventListener("st-progress", load);
@@ -33,7 +38,10 @@ export default function CourseMap({ available }: { available: string[] }) {
                 <>
                   <div className="flex items-baseline justify-between gap-2">
                     <span className="text-xs text-muted">Unit {u.number}</span>
-                    {open ? (p !== null && <span className="text-xs font-semibold text-good">{p}%</span>) : <span className="text-xs text-muted">Coming soon</span>}
+                    <span className="flex gap-2">
+                      {start === u.id && <span className="rounded-full bg-accent px-2 text-xs font-semibold text-white">Start here</span>}
+                      {open ? (p !== null && <span className="text-xs font-semibold text-good">{p}%</span>) : <span className="text-xs text-muted">Coming soon</span>}
+                    </span>
                   </div>
                   <div lang="es" className="font-semibold">{u.title}</div>
                   <div className="text-sm text-muted">{u.canDo.join(" · ")}</div>
