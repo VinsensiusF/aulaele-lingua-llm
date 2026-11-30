@@ -26,6 +26,7 @@ export default function Header() {
         <nav className="flex items-center gap-4 text-sm">
           <Link href="/#course" className="hover:underline">Course</Link>
           <Link href="/placement" className="hover:underline">Level test</Link>
+          <Link href="/dele" className="hover:underline">DELE</Link>
           {sb && (email ? (
             <button className="hover:underline" onClick={() => sb.auth.signOut()} title={email}>Sign out</button>
           ) : (

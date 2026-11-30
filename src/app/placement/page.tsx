@@ -37,8 +37,8 @@ export default function Placement() {
         ) : (
           <div className="rounded-xl border border-accent p-5">
             <div className="text-xl font-semibold">You know the A2 grammar well.</div>
-            <p className="mt-2 text-sm">Practise writing and speaking in the A2 units, and get ready for the DELE A2 mock exams (coming next).</p>
-            <Link href="/unit/a2-u10" className="btn-primary mt-4">Go to A2 unit 10</Link>
+            <p className="mt-2 text-sm">Practise writing and speaking in the A2 units, then try a full DELE A2 mock exam.</p>
+            <Link href="/dele" className="btn-primary mt-4">Try a DELE A2 mock exam</Link>
           </div>
         )}
         <button className="btn-secondary" onClick={() => { setAnswers([]); setI(0); }}>Retake the test</button>

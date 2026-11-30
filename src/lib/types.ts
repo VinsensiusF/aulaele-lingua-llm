@@ -82,3 +82,57 @@ export type UnitContent = {
   speaking: SpeakingScenario[];
   vocab: VocabItem[];
 };
+
+// ---------- DELE mock exams ----------
+
+export type ExamQuestion = { id: string; prompt: string; options: string[]; answer: number };
+
+export type ReadingExamTask = {
+  id: string;
+  title: string;
+  instructions: string;
+  texts: { label?: string; body: string }[];
+  questions: ExamQuestion[];
+};
+
+export type Line = { speaker: "A" | "B"; text: string };
+
+export type ListeningExamTask = {
+  id: string;
+  title: string;
+  instructions: string;
+  // Each question plays its own clip, or all questions share one clip (shared = true).
+  clips: Line[][];
+  shared?: boolean;
+  questions: ExamQuestion[];
+};
+
+export type WritingExamTask = {
+  id: string;
+  title: string;
+  instructions: string;
+  points: string[];
+  minWords: number;
+  maxWords: number;
+  source?: string; // message the candidate replies to
+};
+
+export type SpeakingExamTask = {
+  id: string;
+  title: string;
+  instructions: string;
+  points?: string[];
+  scene?: string; // described in words instead of a photo
+  examinerLines?: string[]; // fixed examiner questions for interactive tasks
+  prepSeconds: number;
+  speakSeconds: number;
+};
+
+export type MockExam = {
+  id: string;
+  title: string;
+  reading: { minutes: number; tasks: ReadingExamTask[] };
+  listening: { minutes: number; tasks: ListeningExamTask[] };
+  writing: { minutes: number; tasks: WritingExamTask[] };
+  speaking: { minutes: number; tasks: SpeakingExamTask[] };
+};
