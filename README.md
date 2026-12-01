@@ -67,8 +67,8 @@ The design rule: **only call the AI where a human teacher would be needed.** Dri
 ## Run it locally
 
 ```bash
-git clone https://github.com/VinsensiusF/spanish-tutor.git
-cd spanish-tutor
+git clone https://github.com/VinsensiusF/lingua-llm.git
+cd lingua-llm
 npm install
 cp .env.example .env.local   # add GEMINI_API_KEY to enable the AI tutor and marking
 npm run dev
