@@ -153,7 +153,7 @@ export default function Analytics() {
         <h2 className="text-xl font-semibold">Your learning analytics</h2>
         <p className="text-sm text-muted">Everything here is worked out in your browser from your own practice. Nothing is sent anywhere.</p>
       </div>
-      <Calendar days={xp.days ?? []} />
+      <Calendar days={Array.isArray(xp.days) ? xp.days : []} />
       <Panel
         title="Scores over time"
         sub="Your last 20 results per skill, oldest on the left. The dashed line is the 60% pass level. Hover to see each result."

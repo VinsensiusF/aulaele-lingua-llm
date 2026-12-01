@@ -7,6 +7,7 @@ const hits = new Map<string, { day: string; n: number }>();
 
 export function takeAiCredit(clientId: string): { ok: boolean; remaining: number } {
   const day = new Date().toISOString().slice(0, 10);
+  if (hits.size > 10_000) for (const [k, v] of hits) if (v.day !== day) hits.delete(k);
   const cur = hits.get(clientId);
   const n = cur && cur.day === day ? cur.n : 0;
   if (n >= DAILY_LIMIT) return { ok: false, remaining: 0 };

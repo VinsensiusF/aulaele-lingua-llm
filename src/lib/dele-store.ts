@@ -1,5 +1,7 @@
 "use client";
 
+import { parseAs } from "./store";
+
 export type DeleAttempt = {
   examId: string;
   at: number;
@@ -13,7 +15,7 @@ const KEY = "st-dele-v1";
 
 export function getAttempts(): DeleAttempt[] {
   try {
-    return JSON.parse(localStorage.getItem(KEY) || "[]");
+    return parseAs<DeleAttempt[]>(localStorage.getItem(KEY), []).filter((a) => a && typeof a === "object");
   } catch {
     return [];
   }
