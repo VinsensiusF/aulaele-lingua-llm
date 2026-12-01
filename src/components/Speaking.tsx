@@ -123,7 +123,7 @@ export function Conversation({ scenario, unitId, onExit }: { scenario: SpeakingS
       <div className="max-h-[50vh] space-y-3 overflow-y-auto rounded-xl bg-soft p-4" aria-live="polite">
         {turns.map((t, i) => (
           <div key={i} className={`flex ${t.role === "user" ? "justify-end" : "justify-start"}`}>
-            <div lang="es" className={`max-w-[80%] rounded-2xl px-4 py-2 ${t.role === "user" ? "bg-accent text-white" : "bg-surface"}`}>
+            <div lang="es" className={`max-w-[80%] rounded-2xl px-4 py-2 ${t.role === "user" ? "bg-accent text-on-accent" : "bg-surface"}`}>
               {t.text}
               {t.role === "tutor" && <button className="ml-2 text-xs underline opacity-70" onClick={() => speak(t.text)} aria-label="Replay">▶</button>}
             </div>

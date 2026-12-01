@@ -15,7 +15,7 @@ export default function Podium({ board }: { board: ScoreRow[] }) {
             <div className="text-3xl">{medal}</div>
             <div className="truncate font-semibold">{r.name}</div>
             <div className="font-mono text-sm text-muted">{r.score}</div>
-            <div className={`${h} mt-1 rounded-t-xl bg-accent/80 pt-2 text-2xl font-bold text-white`}>{place}</div>
+            <div className={`${h} mt-1 rounded-t-xl bg-accent/80 pt-2 text-2xl font-bold text-on-accent`}>{place}</div>
           </div>
         ) : null,
       )}

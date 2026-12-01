@@ -54,7 +54,7 @@ export default function Placement() {
         <h1 className="text-3xl font-bold">Placement test</h1>
         <p className="text-muted">{"About 5 minutes. Questions get harder. Don't guess: choose \"I don't know\" if you're not sure."}</p>
       </div>
-      <div className="h-2 overflow-hidden rounded-full bg-soft" role="progressbar" aria-valuemin={0} aria-valuemax={PLACEMENT.length} aria-valuenow={i}>
+      <div className="h-2 overflow-hidden rounded-full bg-soft" role="progressbar" aria-label="Level test progress" aria-valuemin={0} aria-valuemax={PLACEMENT.length} aria-valuenow={i}>
         <div className="h-full bg-accent transition-all" style={{ width: `${(i / PLACEMENT.length) * 100}%` }} />
       </div>
       <div className="rounded-xl border border-line p-6">

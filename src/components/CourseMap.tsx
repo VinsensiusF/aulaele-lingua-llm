@@ -39,7 +39,7 @@ export default function CourseMap({ available }: { available: string[] }) {
                   <div className="flex items-baseline justify-between gap-2">
                     <span className="text-xs text-muted">Unit {u.number}</span>
                     <span className="flex gap-2">
-                      {start === u.id && <span className="rounded-full bg-accent px-2 text-xs font-semibold text-white">Start here</span>}
+                      {start === u.id && <span className="rounded-full bg-accent px-2 text-xs font-semibold text-on-accent">Start here</span>}
                       {open ? (p !== null && <span className="text-xs font-semibold text-good">{p}%</span>) : <span className="text-xs text-muted">Coming soon</span>}
                     </span>
                   </div>
