@@ -113,3 +113,17 @@ test("daily challenge: play all 8 and it locks until tomorrow", async ({ page, e
   await page.reload();
   await expect(page.getByTestId("daily-done")).toBeVisible();
 });
+
+test("stories: tap a word for its meaning, answer the questions", async ({ page, errors }) => {
+  void errors;
+  await page.goto("/stories");
+  await page.getByTestId("story").filter({ hasText: "El gato de Ana" }).click();
+  await page.getByTestId("story-text").getByRole("button", { name: "lavadora" }).first().click();
+  await expect(page.getByTestId("word-card")).toContainText("washing machine");
+  for (const [i, answer] of ["Gris, blanco y perezoso", "Hasta las diez", "En la lavadora"].entries())
+    await page.locator("fieldset").nth(i).getByText(answer).click();
+  await page.getByRole("button", { name: "Check answers" }).click();
+  await expect(page.getByTestId("story-score")).toHaveText("3 / 3 correct");
+  await page.getByRole("button", { name: "Add them to my review deck" }).click();
+  await expect(page.getByText("Added 1 cards to Review.")).toBeVisible();
+});
