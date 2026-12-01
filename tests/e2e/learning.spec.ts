@@ -80,3 +80,17 @@ test("pronunciation check scores what the recogniser heard", async ({ page, erro
   expect(score).toBeGreaterThan(50);
   expect(score).toBeLessThan(100);
 });
+
+test("real-life scenarios: pick one, read the brief, start the role-play", async ({ page, errors }) => {
+  void errors;
+  await page.route("/api/tutor", (r) => r.fulfill({ json: { reply: "¡Muy bien! ¿Y para beber?" } }));
+  await page.goto("/scenarios");
+  await page.getByRole("button", { name: "A1", exact: true }).click();
+  await page.getByTestId("scenario").filter({ hasText: "Madrid café" }).click();
+  await expect(page.getByText("Your mission")).toBeVisible();
+  await page.getByRole("button", { name: "Start the conversation" }).click();
+  await expect(page.getByText("¿Qué le pongo?")).toBeVisible();
+  await page.getByLabel("Your message").fill("Un café con leche, por favor.");
+  await page.getByRole("button", { name: "Send" }).click();
+  await expect(page.getByText("¿Y para beber?")).toBeVisible();
+});

@@ -26,6 +26,7 @@ export default function Header() {
         <Link href="/" className="mr-4 shrink-0 font-semibold">Aula<span className="text-accent">ELE</span></Link>
         <nav className="-mr-4 flex min-w-0 items-center gap-4 overflow-x-auto whitespace-nowrap pr-4 text-sm">
           <Link href="/#course" className="hover:underline">Course</Link>
+          <Link href="/scenarios" className="hover:underline">Talk</Link>
           <Link href="/review" className="hover:underline">Review</Link>
           <Link href="/conjugate" className="hover:underline">Verbs</Link>
           <Link href="/games" className="hover:underline">Games</Link>
