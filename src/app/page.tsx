@@ -13,7 +13,8 @@ export default function Home() {
           Grammar you can practise, readings with audio, writing marked like the DELE, and real spoken conversations with an AI tutor that talks at your level.
         </p>
         <div className="flex flex-wrap gap-3">
-          <Link href="/placement" className="btn-primary">Find my level (5 min)</Link>
+          <Link href="/daily" className="btn-primary">⚡ Today&apos;s challenge</Link>
+          <Link href="/placement" className="btn-secondary">Find my level (5 min)</Link>
           <a href="#course" className="btn-secondary">Browse all units</a>
           <Link href="/games" className="btn-secondary">Play games</Link>
         </div>

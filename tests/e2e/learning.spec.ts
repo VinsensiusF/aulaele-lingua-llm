@@ -94,3 +94,22 @@ test("real-life scenarios: pick one, read the brief, start the role-play", async
   await page.getByRole("button", { name: "Send" }).click();
   await expect(page.getByText("¿Y para beber?")).toBeVisible();
 });
+
+test("daily challenge: play all 8 and it locks until tomorrow", async ({ page, errors }) => {
+  void errors;
+  await page.addInitScript(() => { if ("speechSynthesis" in window) window.speechSynthesis.speak = () => {}; });
+  await page.goto("/daily");
+  await page.getByRole("button", { name: /Start today/ }).click();
+  for (let k = 0; k < 8; k++) {
+    const q = page.getByTestId("daily-question");
+    const input = q.getByLabel("Your answer");
+    if (await input.isVisible()) {
+      await input.fill("x");
+      await input.press("Enter");
+    } else await q.locator("button.chip").first().click();
+    await q.getByRole("button", { name: k < 7 ? "Next" : "Finish" }).click();
+  }
+  await expect(page.getByTestId("daily-done")).toContainText("Done for today");
+  await page.reload();
+  await expect(page.getByTestId("daily-done")).toBeVisible();
+});
