@@ -1,6 +1,7 @@
 "use client";
 
 import { getSupabase } from "./supabase";
+import { addXp } from "./xp";
 
 // Progress lives in localStorage first (works offline, no account) and syncs to Supabase when signed in.
 // Key: `${unitId}:${section}` → best score 0..100.
@@ -29,6 +30,7 @@ export function getProgress(): ProgressMap {
 }
 
 export async function saveScore(unitId: string, section: string, score: number) {
+  addXp(Math.round(score / 10)); // every completed activity counts towards XP and the streak
   const p = readLocal();
   const k = `${unitId}:${section}`;
   if ((p[k] ?? -1) >= score) return;

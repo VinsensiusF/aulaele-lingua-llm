@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { getSupabase } from "@/lib/supabase";
 import { syncProgress } from "@/lib/progress";
+import XpBadge from "./XpBadge";
 
 export default function Header() {
   const [email, setEmail] = useState<string | null>(null);
@@ -27,6 +28,8 @@ export default function Header() {
           <Link href="/#course" className="hover:underline">Course</Link>
           <Link href="/placement" className="hover:underline">Level test</Link>
           <Link href="/dele" className="hover:underline">DELE</Link>
+          <Link href="/games" className="hover:underline">Games</Link>
+          <XpBadge />
           {sb && (email ? (
             <button className="hover:underline" onClick={() => sb.auth.signOut()} title={email}>Sign out</button>
           ) : (
