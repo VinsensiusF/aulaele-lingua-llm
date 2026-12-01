@@ -15,6 +15,7 @@ export default function Home() {
         <div className="flex flex-wrap gap-3">
           <Link href="/placement" className="btn-primary">Find my level (5 min)</Link>
           <a href="#course" className="btn-secondary">Browse all units</a>
+          <Link href="/games" className="btn-secondary">Play games</Link>
         </div>
       </section>
       <section id="course" className="scroll-mt-4">
