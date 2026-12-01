@@ -29,7 +29,7 @@ function Round({ unitIds, onAgain, onExit }: { unitIds: string[]; onAgain: () =>
   const [slow, setSlow] = useState(false);
 
   if (items.length < 3) return <p>Not enough material in the selected units.</p>;
-  if (i >= items.length) return <GameEnd game="dictation" score={score} detail={`${items.length} items`} xp={Math.round(score / 5)} onAgain={onAgain} onExit={onExit} />;
+  if (i >= items.length) return <GameEnd game="dictation" score={score} detail={`${items.length} items`} xp={Math.round(score / 5)} skill={{ name: "listening", pct: (score / (items.length * 10)) * 100 }} onAgain={onAgain} onExit={onExit} />;
 
   const target = items[i];
   function check(e: React.FormEvent) {

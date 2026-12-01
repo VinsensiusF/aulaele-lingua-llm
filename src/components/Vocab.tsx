@@ -4,11 +4,13 @@ import { useState } from "react";
 import type { VocabItem } from "@/lib/types";
 import { speak } from "@/lib/speech";
 import { saveScore } from "@/lib/progress";
+import { addCards, vocabCards } from "@/lib/srs";
 
 export default function Vocab({ items, unitId }: { items: VocabItem[]; unitId: string }) {
   const [i, setI] = useState(0);
   const [flipped, setFlipped] = useState(false);
   const [known, setKnown] = useState<Set<number>>(new Set());
+  const [added, setAdded] = useState<number | null>(null);
   const card = items[i];
 
   function next(knewIt: boolean) {
@@ -39,6 +41,13 @@ export default function Vocab({ items, unitId }: { items: VocabItem[]; unitId: s
         <button className="btn-secondary" onClick={() => speak(card.example ?? card.es)}>Listen</button>
         <button className="btn-secondary" onClick={() => next(false)}>Still learning</button>
         <button className="btn-primary" onClick={() => next(true)}>I knew it</button>
+      </div>
+      <div className="text-sm">
+        {added === null ? (
+          <button className="underline" onClick={() => setAdded(addCards(vocabCards(unitId, items)))}>Add these {items.length} words to my review deck</button>
+        ) : (
+          <span className="text-muted">{added ? `Added ${added} words. They'll come up in Review.` : "These words are already in your review deck."}</span>
+        )}
       </div>
       <details>
         <summary className="cursor-pointer text-sm font-semibold">Full list</summary>

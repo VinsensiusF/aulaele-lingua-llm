@@ -23,12 +23,14 @@ export default function Header() {
   return (
     <header className="border-b border-line">
       <div className="mx-auto flex max-w-4xl items-center justify-between px-4 py-3">
-        <Link href="/" className="font-semibold">Aula<span className="text-accent">ELE</span></Link>
-        <nav className="flex items-center gap-4 text-sm">
+        <Link href="/" className="mr-4 shrink-0 font-semibold">Aula<span className="text-accent">ELE</span></Link>
+        <nav className="-mr-4 flex min-w-0 items-center gap-4 overflow-x-auto whitespace-nowrap pr-4 text-sm">
           <Link href="/#course" className="hover:underline">Course</Link>
-          <Link href="/placement" className="hover:underline">Level test</Link>
-          <Link href="/dele" className="hover:underline">DELE</Link>
+          <Link href="/review" className="hover:underline">Review</Link>
+          <Link href="/conjugate" className="hover:underline">Verbs</Link>
           <Link href="/games" className="hover:underline">Games</Link>
+          <Link href="/dele" className="hover:underline">DELE</Link>
+          <Link href="/progress" className="hover:underline">Progress</Link>
           <XpBadge />
           {sb && (email ? (
             <button className="hover:underline" onClick={() => sb.auth.signOut()} title={email}>Sign out</button>

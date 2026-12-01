@@ -2,9 +2,10 @@
 
 import { useEffect, useRef, useState } from "react";
 import { addXp, getBest, saveBest } from "@/lib/xp";
+import { logSkill, type Skill } from "@/lib/skills";
 
 /** Shared end screen: awards XP once, records best score. */
-export default function GameEnd({ game, score, detail, xp, onAgain, onExit }: { game: string; score: number; detail: string; xp: number; onAgain: () => void; onExit: () => void }) {
+export default function GameEnd({ game, score, detail, xp, onAgain, onExit, skill }: { game: string; score: number; detail: string; xp: number; onAgain: () => void; onExit: () => void; skill?: { name: Skill; pct: number } }) {
   const [prevBest] = useState(() => getBest(game));
   const record = score > prevBest;
   const saved = useRef(false);
@@ -14,7 +15,8 @@ export default function GameEnd({ game, score, detail, xp, onAgain, onExit }: { 
     saved.current = true;
     addXp(xp);
     saveBest(game, score);
-  }, [game, score, xp]);
+    if (skill) logSkill(skill.name, skill.pct);
+  }, [game, score, xp, skill]);
   return (
     <div className="space-y-4 rounded-2xl border border-line p-6 text-center">
       <div className="text-4xl font-bold">{score}</div>
