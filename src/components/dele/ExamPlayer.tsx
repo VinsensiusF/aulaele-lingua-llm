@@ -9,6 +9,7 @@ import { countWords } from "@/lib/check";
 import { createRecognizer, recognitionSupported, speak, speakDialogue, stopSpeaking } from "@/lib/speech";
 import { saveAttempt } from "@/lib/dele-store";
 import { Corrections } from "../Writing";
+import AiNotice from "../AiNotice";
 
 type Paper = "reading" | "listening" | "writing" | "speaking";
 const PAPERS: { key: Paper; name: string }[] = [
@@ -258,6 +259,7 @@ function WritingPaper({ exam, onDone }: { exam: MockExam; onDone: (score: number
             {t.source && <blockquote lang="es" className="rounded-xl bg-soft p-4 italic">{t.source}</blockquote>}
             <ul lang="es" className="list-disc pl-6">{t.points.map((p) => <li key={p}>{p}</li>)}</ul>
             <textarea lang="es" className="input h-48 w-full p-3" value={texts[t.id] ?? ""} onChange={(e) => setTexts({ ...texts, [t.id]: e.target.value })} aria-label={`Answer ${t.title}`} />
+            <AiNotice />
             <div className={`text-sm ${words >= t.minWords && words <= t.maxWords ? "text-good" : "text-muted"}`}>{words} palabras (entre {t.minWords} y {t.maxWords})</div>
           </section>
         );
@@ -359,6 +361,7 @@ function SpeakingTask({ task, index, total, onNext }: { task: MockExam["speaking
             </div>
           )}
           <textarea lang="es" className="input h-32 w-full p-3" value={answers[slot]} onChange={(e) => setAnswer(e.target.value)} placeholder={canListen ? "Press Speak and answer out loud. You can correct the transcript." : "Voice needs Chrome, Edge or Safari. Type what you would say."} aria-label="Your answer" />
+          <AiNotice />
           <div className="flex flex-wrap gap-2">
             {canListen && <button className={`btn-primary ${listening ? "animate-pulse" : ""}`} onClick={toggleMic}>{listening ? "Listening... tap to stop" : "🎤 Speak"}</button>}
             <button className="btn-secondary" onClick={done}>{lines.length && turn + 1 < lines.length ? "Next question" : index + 1 < total ? "Next task" : "Finish and mark"}</button>

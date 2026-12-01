@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Geist } from "next/font/google";
+import Link from "next/link";
 import Header from "@/components/Header";
 import "./globals.css";
 
@@ -17,7 +18,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <Header />
         <main className="mx-auto w-full max-w-4xl flex-1 px-4 py-8">{children}</main>
         <footer className="border-t border-line py-6 text-center text-xs text-muted">
-          Free and open. Syllabus inspired by the A1-A2 Spanish curriculum; all lessons are original.
+          Free and open. Syllabus inspired by the A1-A2 Spanish curriculum; all lessons are original. ·{" "}
+          <Link href="/privacy" className="underline">Privacy</Link>
         </footer>
       </body>
     </html>
