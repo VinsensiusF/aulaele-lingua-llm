@@ -230,6 +230,8 @@ Voice features need a browser with the Web Speech API. Chrome and Edge are best 
 - the daily challenge generator
 - story tokenising
 - the analytics data helpers
+- the API routes (bad bodies, unknown ids and odd field types return clean 4xx errors)
+- the shape-checked storage parser
 - every unit's content
 
 **End-to-end tests** (`tests/e2e/`) run in Chromium against `next start`:
@@ -242,7 +244,8 @@ Voice features need a browser with the Web Speech API. Chrome and Edge are best 
   - saving and exporting notes
   - pronunciation, with a stub recogniser
   - the daily challenge, stories and analytics
-- **Games**: group sort, and a full live quiz with one host and three players in separate tabs.
+- **Games**: group sort, a full live quiz with one host and three players in separate tabs, a player rejoining after a reload, and a wrong game code.
+- **Resilience**: every page is loaded with six kinds of corrupted saved data (`null`, numbers, strings, arrays, wrong objects, broken JSON), and must not crash.
 - **Accessibility**: axe-core checks WCAG 2.1 A and AA rules on 15 pages in light and dark mode. Separate tests cover the skip link and the language switch.
 
 **CI** (`.github/workflows/ci.yml`) runs on every push to `main` and every pull request: lint, then typecheck, content check, unit tests, build and e2e tests. If e2e tests fail, the Playwright report is uploaded as an artifact.
