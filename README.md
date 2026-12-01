@@ -34,6 +34,16 @@ Without `GEMINI_API_KEY`, everything except writing feedback and the speaking tu
 3. Copy the project URL and anon key into `.env.local`.
 4. Under Authentication → URL configuration, add `http://localhost:3000/auth/callback` (and your deployed URL later).
 
+## Study tools
+
+- `/conjugate`: rule-based conjugator (`src/lib/conjugate.ts`). It covers every tense of any verb, including reflexives, and highlights irregular forms and spelling changes. Irregular verbs come from tables in that file; add a verb there if it conjugates wrongly.
+- `/review`: spaced repetition (Leitner boxes, `src/lib/srs.ts`) for unit words, verb forms and the mistake notebook. Wrong answers from exercises, the speed quiz and the conjugator drill are logged automatically.
+- `/pronounce`: the browser's speech recogniser transcribes you, and the transcript is matched word by word against the target sentence. There's no AI cost.
+- `/notes`: notes per unit (select text in a lesson to save it), with search and Markdown export.
+- `/progress`: skill bars per DELE A2 paper from recent results and mock exams, plus an exam-date countdown.
+
+All of these are kept in the browser's localStorage. Syncing them to Supabase can come with the deploy work.
+
 ## Live quiz
 
 `/live` runs a multiplayer quiz: the host screen shows a 6-digit code, players join from their phones, and the host's browser keeps the clock and the scores (no database writes). It needs the Supabase variables to work across devices. Without them it falls back to `BroadcastChannel`, so you can test it with several tabs in one browser.

@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { checkText } from "@/lib/check";
 import { quizPool, shuffled, type QuizItem } from "@/lib/game-pool";
 import GameEnd from "./GameEnd";
+import { logMistake } from "@/lib/mistakes";
 
 const SECONDS = 60;
 
@@ -39,7 +40,8 @@ function Round({ unitIds, onAgain, onExit }: { unitIds: string[]; onAgain: () =>
   if (over) return <GameEnd game="speed" score={score} detail={`${right} correct answers`} xp={Math.round(score / 10)} onAgain={onAgain} onExit={onExit} />;
 
   const q: QuizItem = items[i];
-  function answer(ok: boolean, shown: string) {
+  function answer(ok: boolean, shown: string, given: string) {
+    if (!ok) logMistake({ id: q.id, prompt: q.kind === "choice" ? `${q.prompt} (${q.options.join(" / ")})` : q.prompt, answer: shown, given, source: "Speed quiz" });
     if (ok) {
       const c = combo + 1;
       setCombo(c);
@@ -73,12 +75,12 @@ function Round({ unitIds, onAgain, onExit }: { unitIds: string[]; onAgain: () =>
             <p lang="es" className="mb-4 text-lg">{q.prompt}</p>
             <div className="grid gap-2 sm:grid-cols-2">
               {q.options.map((o, k) => (
-                <button key={k} lang="es" className="chip justify-center py-3 text-base" onClick={() => answer(k === q.answer, q.options[q.answer])}>{o}</button>
+                <button key={k} lang="es" className="chip justify-center py-3 text-base" onClick={() => answer(k === q.answer, q.options[q.answer], o)}>{o}</button>
               ))}
             </div>
           </>
         ) : (
-          <form onSubmit={(e) => { e.preventDefault(); answer(checkText(typed, q.answers) !== "wrong", q.answers[0]); }}>
+          <form onSubmit={(e) => { e.preventDefault(); answer(checkText(typed, q.answers) !== "wrong", q.answers[0], typed.trim()); }}>
             <p lang="es" className="mb-4 text-lg leading-10">
               {before}
               <input ref={inputRef} className="input mx-1 w-40" value={typed} onChange={(e) => setTyped(e.target.value)} autoCapitalize="off" autoComplete="off" spellCheck={false} aria-label="Answer" />

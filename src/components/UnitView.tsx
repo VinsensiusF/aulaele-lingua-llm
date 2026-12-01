@@ -7,8 +7,10 @@ import Reading from "./Reading";
 import Writing from "./Writing";
 import Speaking from "./Speaking";
 import Vocab from "./Vocab";
+import SelectionSaver from "./notes/SelectionSaver";
+import UnitNotes from "./notes/UnitNotes";
 
-const TABS = ["Grammar", "Reading", "Writing", "Speaking", "Vocabulary"] as const;
+const TABS = ["Grammar", "Reading", "Writing", "Speaking", "Vocabulary", "My notes"] as const;
 type Tab = (typeof TABS)[number];
 
 export default function UnitView({ content }: { content: UnitContent }) {
@@ -29,13 +31,16 @@ export default function UnitView({ content }: { content: UnitContent }) {
           </button>
         ))}
       </div>
+      <SelectionSaver unitId={content.unitId}>
       <div role="tabpanel">
         {tab === "Grammar" && <Grammar lessons={content.grammar} unitId={content.unitId} />}
         {tab === "Reading" && <Reading readings={content.reading} unitId={content.unitId} />}
         {tab === "Writing" && <Writing tasks={content.writing} unitId={content.unitId} />}
         {tab === "Speaking" && <Speaking scenarios={content.speaking} unitId={content.unitId} />}
         {tab === "Vocabulary" && <Vocab items={content.vocab} unitId={content.unitId} />}
+        {tab === "My notes" && <UnitNotes unitId={content.unitId} />}
       </div>
+      </SelectionSaver>
     </div>
   );
 }

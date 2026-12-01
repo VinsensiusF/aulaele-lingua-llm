@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import type { Exercise } from "@/lib/types";
 import { checkText, type CheckResult } from "@/lib/check";
 import { saveScore } from "@/lib/progress";
+import { logMistake } from "@/lib/mistakes";
 
 type State = Record<string, { value: string; result?: CheckResult }>;
 
@@ -36,6 +37,7 @@ export default function Exercises({ items, unitId, section }: { items: Exercise[
       else if (ex.kind === "fill") result = checkText(value, ex.answers);
       else result = checkText(value, [ex.answer]);
       if (result !== "wrong") points++;
+      else logMistake(mistakeOf(ex, value, unitId, section));
       next[ex.id] = { value, result };
     }
     setState(next);
@@ -134,4 +136,13 @@ function Feedback({ ex, result }: { ex: Exercise; result?: CheckResult }) {
       {ex.explain && <span className="ml-1 text-muted">{ex.explain}</span>}
     </div>
   );
+}
+
+/** Turns a wrong answer into a notebook entry: a prompt that makes sense on its own, the answer and what was given. */
+function mistakeOf(ex: Exercise, value: string, unitId: string, section: string) {
+  const id = `${unitId}:${section}:${ex.id}`;
+  const source = `${unitId}:${section}`;
+  if (ex.kind === "choice") return { id, prompt: `${ex.prompt} (${ex.options.join(" / ")})`, answer: ex.options[ex.answer], given: ex.options[Number(value)] ?? "", source };
+  if (ex.kind === "fill") return { id, prompt: ex.prompt, answer: ex.answers[0], given: value.trim(), source };
+  return { id, prompt: `Put in order: ${ex.words.join(" / ")}`, answer: ex.answer, given: value.trim(), source };
 }
