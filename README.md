@@ -12,6 +12,7 @@ The syllabus (unit order, themes, grammar) follows the A1 and A2 levels of a sta
 | Sign-in and progress | Supabase free tier | Free up to 500 MB |
 | AI tutor and feedback | Gemini 2.5 Flash-Lite | Free tier, then about $0.10 / $0.40 per 1M tokens |
 | Voice | Browser Web Speech API | Free |
+| Live quiz rooms | Supabase Realtime (broadcast) | Free tier: 200 concurrent connections |
 | Drills, readings | Static content, graded in the browser | Free |
 
 Drills never call the AI. Only the speaking tutor and writing feedback do, and each user has a daily cap (`AI_DAILY_LIMIT_PER_USER`).
@@ -32,6 +33,12 @@ Without `GEMINI_API_KEY`, everything except writing feedback and the speaking tu
 2. Run `supabase/schema.sql` in the SQL editor.
 3. Copy the project URL and anon key into `.env.local`.
 4. Under Authentication → URL configuration, add `http://localhost:3000/auth/callback` (and your deployed URL later).
+
+## Live quiz
+
+`/live` runs a multiplayer quiz: the host screen shows a 6-digit code, players join from their phones, and the host's browser keeps the clock and the scores (no database writes). It needs the Supabase variables to work across devices. Without them it falls back to `BroadcastChannel`, so you can test it with several tabs in one browser.
+
+Group sort and Whack-a-word topics live in `src/data/sorts.ts`.
 
 ## Adding a unit
 
