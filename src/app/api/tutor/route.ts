@@ -1,4 +1,5 @@
 import { getUnitContent } from "@/data/units";
+import { getScenario } from "@/data/scenarios";
 import { AiNotConfigured, chat, json, speakingSchema, type ChatTurn, type SpeakingReview } from "@/lib/ai";
 import { reviewSystem, tutorSystem } from "@/lib/prompts";
 import { clientIdFrom, takeAiCredit } from "@/lib/ratelimit";
@@ -7,7 +8,9 @@ type Body = { unitId: string; scenarioId: string; turns: ChatTurn[]; mode: "repl
 
 export async function POST(req: Request) {
   const body = (await req.json()) as Body;
-  const scenario = getUnitContent(body.unitId)?.speaking.find((s) => s.id === body.scenarioId);
+  // Unit role-plays, or a stand-alone scenario anchored to this unit.
+  const standalone = getScenario(body.scenarioId);
+  const scenario = getUnitContent(body.unitId)?.speaking.find((s) => s.id === body.scenarioId) ?? (standalone?.unitId === body.unitId ? standalone : undefined);
   if (!scenario) return Response.json({ error: "Unknown scenario" }, { status: 404 });
 
   // Keep cost bounded: last 30 turns, 500 chars each.

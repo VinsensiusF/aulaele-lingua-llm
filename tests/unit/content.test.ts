@@ -24,3 +24,17 @@ describe("course content", () => {
     }
   });
 });
+
+import { SCENARIOS } from "@/data/scenarios";
+
+describe("real-life scenarios", () => {
+  it("each is anchored to a real unit at the right level, with unique ids", () => {
+    expect(new Set(SCENARIOS.map((s) => s.id)).size).toBe(SCENARIOS.length);
+    for (const s of SCENARIOS) {
+      const unit = UNITS.find((u) => u.id === s.unitId);
+      expect(unit, s.id).toBeTruthy();
+      expect(unit!.level).toBe(s.level);
+      expect(s.phrases.length).toBeGreaterThan(2);
+    }
+  });
+});

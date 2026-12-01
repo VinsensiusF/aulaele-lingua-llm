@@ -27,7 +27,7 @@ export default function Speaking({ scenarios, unitId }: { scenarios: SpeakingSce
   );
 }
 
-function Conversation({ scenario, unitId, onExit }: { scenario: SpeakingScenario; unitId: string; onExit: () => void }) {
+export function Conversation({ scenario, unitId, onExit }: { scenario: SpeakingScenario; unitId: string; onExit: () => void }) {
   const [turns, setTurns] = useState<ChatTurn[]>([{ role: "tutor", text: scenario.opener }]);
   const [draft, setDraft] = useState("");
   const [listening, setListening] = useState(false);
