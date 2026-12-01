@@ -10,6 +10,7 @@ import { dueCards, SRS_KEY, type Card } from "@/lib/srs";
 import { MISTAKES_KEY, type Mistake } from "@/lib/mistakes";
 import { NOTES_KEY, type Note } from "@/lib/notes";
 import type { DeleAttempt } from "@/lib/dele-store";
+import Analytics from "./analytics/Analytics";
 
 const PASS = 60; // DELE A2: 30 of 50 points in each pair of papers
 const EXAM_KEY = "st-exam-v1";
@@ -160,6 +161,8 @@ export default function Dashboard() {
           {SUPPORT.map((s) => <Bar key={s.skill} label={s.en} pct={avg(recent(s.skill))} n={recent(s.skill).length} href={s.practise} />)}
         </div>
       </section>
+
+      <Analytics />
 
       <section className="space-y-3">
         <h2 className="text-xl font-semibold">Study tools</h2>

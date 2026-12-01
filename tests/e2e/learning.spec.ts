@@ -128,3 +128,20 @@ test("stories: tap a word for its meaning, answer the questions", async ({ page,
   await page.getByRole("button", { name: "Add them to my review deck" }).click();
   await expect(page.getByText("Added 1 cards to Review.")).toBeVisible();
 });
+
+test("progress analytics: charts read the learner's local data", async ({ page, errors }) => {
+  void errors;
+  await page.addInitScript(() => {
+    const today = new Date().toLocaleDateString("en-CA");
+    localStorage.setItem("st-xp-v1", JSON.stringify({ xp: 30, days: [today] }));
+    localStorage.setItem("st-skills-v1", JSON.stringify({ grammar: [{ pct: 80, at: Date.now() }, { pct: 40, at: Date.now() - 86400000 }] }));
+    localStorage.setItem("st-mistakes-v1", JSON.stringify({ a: { id: "a", source: "Conjugator", prompt: "", answer: "", given: "", at: 0, count: 1 } }));
+  });
+  await page.goto("/progress");
+  await expect(page.getByTestId("chart-calendar").getByRole("img")).toHaveAttribute("aria-label", /1 active day/);
+  await expect(page.getByTestId("chart-trends")).toContainText("80% latest");
+  await expect(page.getByTestId("chart-mistakes")).toContainText("Conjugator");
+  await expect(page.getByTestId("analytics")).toContainText("Your deck is empty");
+  await page.getByTestId("chart-trends").getByRole("img", { name: /Grammar/ }).hover();
+  await expect(page.getByTestId("chart-trends").getByRole("status")).toContainText("%");
+});
