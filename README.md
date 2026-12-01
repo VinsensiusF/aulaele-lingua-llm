@@ -1,5 +1,7 @@
 # AulaELE
 
+[![CI](https://github.com/VinsensiusF/aulaele-lingua-llm/actions/workflows/ci.yml/badge.svg)](https://github.com/VinsensiusF/aulaele-lingua-llm/actions/workflows/ci.yml)
+
 **A free Spanish course from A1 to the DELE A2 exam.** It has grammar drills, readings with audio, writing marked like the real exam, spoken conversations with an AI tutor, a live multiplayer quiz, spaced-repetition review and a full verb conjugator. It's built to run for almost nothing per learner.
 
 ![Home page with the A1 and A2 course map](docs/screenshots/home.jpg)
@@ -83,6 +85,9 @@ Without `GEMINI_API_KEY`, everything except AI marking and the speaking tutor wo
 4. Under Authentication → URL configuration, add `http://localhost:3000/auth/callback` (and your deployed URL later).
 
 ### Useful scripts
+- `npm test` runs the unit tests (Vitest): conjugator, answer checking, pronunciation alignment, spaced repetition, live-quiz scoring, placement and every unit's content.
+- `npm run test:e2e` runs the Playwright tests against a production build (`npm run build` first): every page on desktop and phone, exercises → mistake notebook, conjugator, review deck, notes, pronunciation (with a stub recogniser), group sort, and a live quiz with a host and three players.
+- `npm run typecheck`
 - `npm run check:content` validates every unit's exercises (answers in range, word-order answers match their words, no duplicate ids).
 - `npm run lint` and `npm run build`.
 

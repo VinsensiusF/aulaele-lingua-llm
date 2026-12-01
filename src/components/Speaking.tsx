@@ -5,6 +5,7 @@ import type { SpeakingScenario } from "@/lib/types";
 import type { ChatTurn, SpeakingReview } from "@/lib/ai";
 import { createRecognizer, recognitionSupported, speak, stopSpeaking } from "@/lib/speech";
 import { saveScore } from "@/lib/progress";
+import AiNotice from "./AiNotice";
 import { Corrections } from "./Writing";
 
 export default function Speaking({ scenarios, unitId }: { scenarios: SpeakingScenario[]; unitId: string }) {
@@ -146,6 +147,7 @@ function Conversation({ scenario, unitId, onExit }: { scenario: SpeakingScenario
           <button className="btn-secondary" disabled={busy || learnerTurns < 2} onClick={finish} title="Available after 2 replies">Finish and get feedback</button>
         </div>
       )}
+      {!review && <AiNotice />}
       {error && <p className="text-bad">{error}</p>}
 
       {review && (

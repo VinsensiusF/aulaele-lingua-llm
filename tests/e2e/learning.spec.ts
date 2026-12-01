@@ -1,0 +1,82 @@
+import { test, expect, muteSpeech } from "./fixtures";
+
+test.beforeEach(async ({ page }) => muteSpeech(page));
+
+test("unit exercises are checked and wrong answers reach the mistake notebook", async ({ page, errors }) => {
+  void errors;
+  await page.goto("/unit/a2-u8");
+  await page.getByRole("button", { name: "Check answers" }).first().click();
+  await expect(page.getByText("0 / 5 correct")).toBeVisible();
+  await page.goto("/review");
+  await page.getByRole("tab", { name: "Mistake notebook" }).click();
+  await expect(page.getByTestId("mistake")).toHaveCount(5);
+});
+
+test("conjugator shows irregular forms and reflexive commands", async ({ page, errors }) => {
+  void errors;
+  await page.goto("/conjugate?v=tener");
+  await expect(page.getByTestId("tense-indefinido").getByRole("button", { name: "tuve" })).toHaveClass(/text-accent/);
+  await page.getByLabel("Verb").fill("levantarse");
+  await page.getByRole("button", { name: "Conjugate" }).click();
+  await expect(page.getByTestId("tense-imperativo")).toContainText("levántate");
+  await page.getByLabel("Verb").fill("casa");
+  await page.getByRole("button", { name: "Conjugate" }).click();
+  await expect(page.getByText("doesn't look like a Spanish infinitive")).toBeVisible();
+});
+
+test("review deck: add unit words, flip and rate a card", async ({ page, errors }) => {
+  void errors;
+  await page.goto("/unit/a1-u3");
+  await page.getByRole("tab", { name: "Vocabulary" }).click();
+  await page.getByRole("button", { name: /to my review deck/ }).click();
+  await page.goto("/review");
+  const due = Number(await page.getByTestId("due-count").textContent());
+  expect(due).toBeGreaterThan(5);
+  await page.getByRole("button", { name: "Show answer" }).click();
+  await page.getByRole("button", { name: /^Good/ }).click();
+  await expect(page.getByTestId("due-count")).toHaveText(String(due - 1));
+});
+
+test("notes: select text to save, then export", async ({ page, errors }) => {
+  void errors;
+  await page.goto("/unit/a2-u8");
+  await page.locator("[role=tabpanel] p").first().evaluate((el) => {
+    const r = document.createRange();
+    r.selectNodeContents(el.firstChild!);
+    getSelection()!.removeAllRanges();
+    getSelection()!.addRange(r);
+  });
+  await page.getByRole("button", { name: /Save to notes/ }).click();
+  await page.getByRole("tab", { name: "My notes" }).click();
+  await expect(page.getByTestId("note")).toHaveCount(1);
+  const download = page.waitForEvent("download");
+  await page.getByRole("button", { name: /Export this unit/ }).click();
+  expect((await download).suggestedFilename()).toBe("notes-a2-u8.md");
+});
+
+test("pronunciation check scores what the recogniser heard", async ({ page, errors }) => {
+  void errors;
+  // Stand-in recogniser that "hears" the sentence minus its second word.
+  await page.addInitScript(() => {
+    class FakeRec {
+      onresult?: (e: unknown) => void;
+      onend?: () => void;
+      start() {
+        setTimeout(() => {
+          const words = document.querySelector("[data-testid=pron-target]")!.textContent!.trim().split(/\s+/);
+          words.splice(1, 1);
+          this.onresult?.({ results: [Object.assign([{ transcript: words.join(" ") }], { isFinal: true })] });
+          this.onend?.();
+        }, 100);
+      }
+      stop() {}
+    }
+    for (const name of ["SpeechRecognition", "webkitSpeechRecognition"]) Object.defineProperty(window, name, { value: FakeRec, configurable: true });
+  });
+  await page.goto("/pronounce");
+  await page.getByRole("button", { name: /Start 8 sentences/ }).click();
+  await page.getByRole("button", { name: /Read aloud/ }).click();
+  const score = Number((await page.getByTestId("pron-score").textContent())!.replace("%", ""));
+  expect(score).toBeGreaterThan(50);
+  expect(score).toBeLessThan(100);
+});

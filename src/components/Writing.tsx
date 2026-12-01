@@ -5,6 +5,7 @@ import type { WritingTask } from "@/lib/types";
 import type { WritingFeedback } from "@/lib/ai";
 import { countWords } from "@/lib/check";
 import { saveScore } from "@/lib/progress";
+import AiNotice from "./AiNotice";
 
 export default function Writing({ tasks, unitId }: { tasks: WritingTask[]; unitId: string }) {
   return <div className="space-y-12">{tasks.map((t) => <Task key={t.id} task={t} unitId={unitId} />)}</div>;
@@ -39,6 +40,7 @@ function Task({ task, unitId }: { task: WritingTask; unitId: string }) {
       <p className="mb-2">{task.instructions}</p>
       <ul className="mb-4 list-disc pl-6">{task.points.map((p) => <li key={p}>{p}</li>)}</ul>
       <textarea lang="es" className="input h-56 w-full p-3 leading-relaxed" value={text} onChange={(e) => setText(e.target.value)} placeholder="Querida Lucía: ..." aria-label="Your text" />
+      <AiNotice />
       <div className="mt-2 flex flex-wrap items-center gap-4">
         <span className={`text-sm ${words < task.minWords || words > task.maxWords ? "text-muted" : "text-good"}`}>
           {words} words (aim for {task.minWords} to {task.maxWords})

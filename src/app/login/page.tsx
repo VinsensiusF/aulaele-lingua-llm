@@ -9,7 +9,13 @@ export default function Login() {
   const [sent, setSent] = useState(false);
   const [error, setError] = useState("");
 
-  if (!sb) return <p>Sign-in is not set up on this server yet. Your progress is saved in this browser.</p>;
+  if (!sb)
+    return (
+      <div className="mx-auto max-w-sm space-y-3">
+        <h1 className="text-2xl font-bold">Sign in</h1>
+        <p>Sign-in is not set up on this server yet. Your progress is saved in this browser.</p>
+      </div>
+    );
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
