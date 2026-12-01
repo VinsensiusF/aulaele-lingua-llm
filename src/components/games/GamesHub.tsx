@@ -1,32 +1,36 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { UNITS } from "@/data/curriculum";
+import { SCOPES } from "@/lib/scopes";
 import SpeedQuiz from "./SpeedQuiz";
 import MemoryMatch from "./MemoryMatch";
 import WordScramble from "./WordScramble";
 import Dictation from "./Dictation";
+import GroupSort from "./GroupSort";
+import WhackAWord from "./WhackAWord";
+import SpinWheel from "./SpinWheel";
 
 const GAMES = [
   { id: "speed", name: "Speed quiz", icon: "⚡", desc: "60 seconds of grammar questions. Build combos, keep your 3 lives.", skill: "Grammar" },
   { id: "memory", name: "Memory match", icon: "🃏", desc: "Flip cards and pair each Spanish word with its meaning.", skill: "Vocabulary" },
   { id: "scramble", name: "Word scramble", icon: "🔤", desc: "Rebuild the Spanish word from its jumbled letters.", skill: "Spelling" },
   { id: "dictation", name: "Dictation", icon: "🎧", desc: "Listen and type exactly what you hear.", skill: "Listening" },
+  { id: "sort", name: "Group sort", icon: "🗂️", desc: "Drag each word into the right group: el or la, ser or estar, past tenses…", skill: "Grammar" },
+  { id: "whack", name: "Whack-a-word", icon: "🔨", desc: "Words pop up fast. Hit only the ones that match the target.", skill: "Reflexes" },
+  { id: "wheel", name: "Spin the wheel", icon: "🎡", desc: "Spin for a random question and answer it out loud.", skill: "Speaking" },
 ] as const;
 type GameId = (typeof GAMES)[number]["id"];
 
-const SCOPES = [
-  { id: "A1", label: "All A1", ids: UNITS.filter((u) => u.level === "A1").map((u) => u.id) },
-  { id: "A2", label: "All A2", ids: UNITS.filter((u) => u.level === "A2").map((u) => u.id) },
-  { id: "all", label: "Everything", ids: UNITS.map((u) => u.id) },
-  ...UNITS.map((u) => ({ id: u.id, label: `${u.level} · ${u.number}. ${u.title}`, ids: [u.id] })),
-];
 
 export default function GamesHub() {
   const [scope, setScope] = useState("A2");
   const [game, setGame] = useState<GameId | null>(null);
   const ids = SCOPES.find((s) => s.id === scope)!.ids;
   const exit = () => setGame(null);
+  // Topic sets are tagged A1 / A2: A1-only scopes get A1 sets, anything with A2 gets all of them.
+  const level = ids.every((id) => UNITS.find((u) => u.id === id)?.level === "A1") ? "A1" : "all";
 
   if (game) {
     const meta = GAMES.find((g) => g.id === game)!;
@@ -40,6 +44,9 @@ export default function GamesHub() {
         {game === "memory" && <MemoryMatch unitIds={ids} onExit={exit} />}
         {game === "scramble" && <WordScramble unitIds={ids} onExit={exit} />}
         {game === "dictation" && <Dictation unitIds={ids} onExit={exit} />}
+        {game === "sort" && <GroupSort level={level} onExit={exit} />}
+        {game === "whack" && <WhackAWord level={level} onExit={exit} />}
+        {game === "wheel" && <SpinWheel unitIds={ids} />}
       </div>
     );
   }
@@ -50,6 +57,13 @@ export default function GamesHub() {
         <h1 className="text-3xl font-bold">Games</h1>
         <p className="text-muted">Quick games built from your units. Every game earns XP; play on consecutive days to keep your streak.</p>
       </div>
+      <Link href="/live" className="flex items-center gap-4 rounded-2xl border-2 border-accent p-5 hover:bg-soft">
+        <span className="text-4xl">🏆</span>
+        <span>
+          <span className="block font-semibold">Live quiz with friends or a class</span>
+          <span className="block text-sm text-muted">One screen hosts, everyone joins from their phone with a code. Fastest right answers win.</span>
+        </span>
+      </Link>
       <label className="block max-w-sm">
         <span className="mb-1 block text-sm font-medium">Practise from</span>
         <select className="input w-full py-2" value={scope} onChange={(e) => setScope(e.target.value)}>
