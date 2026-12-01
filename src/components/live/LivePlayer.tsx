@@ -20,6 +20,20 @@ function storedName() {
   }
 }
 
+/** Same player id for the same game code in this tab, so a reload rejoins with the score intact. */
+function playerId(code: string) {
+  const key = `st-live-pid-${code}`;
+  try {
+    const id = sessionStorage.getItem(key) || newId();
+    sessionStorage.setItem(key, id);
+    return id;
+  } catch {
+    return newId();
+  }
+}
+
+const NOT_FOUND_MS = 8000;
+
 export default function LivePlayer({ initialCode }: { initialCode: string }) {
   const [code, setCode] = useState(initialCode);
   const [name, setName] = useState(storedName);
@@ -28,7 +42,8 @@ export default function LivePlayer({ initialCode }: { initialCode: string }) {
   const [crossDevice, setCrossDevice] = useState(true);
   const [now, setNow] = useState(0);
   const room = useRef<Room | null>(null);
-  const [pid] = useState(newId);
+  const [pid, setPid] = useState("");
+  const [notFound, setNotFound] = useState(false);
   const picked = useRef<{ index: number; choice: number } | null>(null);
   const xpGiven = useRef(false);
 
@@ -39,10 +54,16 @@ export default function LivePlayer({ initialCode }: { initialCode: string }) {
     try {
       localStorage.setItem("st-live-name", name.trim());
     } catch {}
+    const id = playerId(code.trim());
+    setPid(id);
+    setNotFound(false);
     const r = openRoom(code.trim());
     room.current = r;
     setCrossDevice(r.crossDevice);
     const mine = (i: number) => (picked.current?.index === i ? picked.current.choice : null);
+    let heard = false;
+    const heardHost = () => (heard = true);
+    ["lobby", "question", "reveal", "end"].forEach((ev) => r.on(ev, heardHost));
     r.on("lobby", (p) => setView((v) => (!v || v.kind === "lobby" ? { kind: "lobby", players: (p as Msg["lobby"]).players.length } : v)));
     r.on("question", (p) => {
       const q = p as Msg["question"];
@@ -56,7 +77,9 @@ export default function LivePlayer({ initialCode }: { initialCode: string }) {
     r.on("end", (p) => setView({ kind: "end", board: (p as Msg["end"]).board }));
     setJoined(true);
     await r.ready;
-    r.send("join", { pid: pid, name: name.trim() });
+    r.send("join", { pid: id, name: name.trim() });
+    // No host answered: most likely a mistyped code, or the host closed the game.
+    setTimeout(() => !heard && room.current === r && setNotFound(true), NOT_FOUND_MS);
   }
 
   function answer(choice: number) {
@@ -106,6 +129,16 @@ export default function LivePlayer({ initialCode }: { initialCode: string }) {
   const testNote = !crossDevice && (
     <p className="rounded-xl bg-soft p-3 text-center text-xs text-muted">Test mode: this only works with a host in another tab of this browser.</p>
   );
+
+  if (!view && notFound) {
+    return (
+      <div className="mx-auto max-w-sm space-y-4 py-10 text-center" data-testid="player-not-found">
+        <div className="text-2xl font-bold">No game found</div>
+        <p className="text-muted">Nobody is hosting game {code.trim()} right now. Check the code with your host and try again.</p>
+        <button className="btn-primary" onClick={() => { room.current?.close(); room.current = null; setJoined(false); setNotFound(false); }}>Try another code</button>
+      </div>
+    );
+  }
 
   if (!view || view.kind === "lobby") {
     return (

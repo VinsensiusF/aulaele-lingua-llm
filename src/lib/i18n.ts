@@ -67,7 +67,8 @@ export function setLang(lang: Lang) {
 
 /** Current interface language plus a translator. Server render and first paint use English. */
 export function useLang() {
-  const lang = useStored<Lang>(LANG_KEY, "en");
+  // Anything other than "es" (missing, old or hand-edited storage) falls back to English.
+  const lang: Lang = useStored<unknown>(LANG_KEY, "en") === "es" ? "es" : "en";
   useEffect(() => {
     document.documentElement.lang = lang;
   }, [lang]);

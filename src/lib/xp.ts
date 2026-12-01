@@ -8,7 +8,8 @@ const today = () => new Date().toLocaleDateString("en-CA"); // YYYY-MM-DD in loc
 
 function read(): XpState {
   try {
-    return { xp: 0, days: [], ...JSON.parse(localStorage.getItem(KEY) || "{}") };
+    const s = JSON.parse(localStorage.getItem(KEY) || "{}");
+    return { xp: Number(s?.xp) || 0, days: Array.isArray(s?.days) ? s.days.filter((d: unknown) => typeof d === "string") : [] };
   } catch {
     return { xp: 0, days: [] };
   }

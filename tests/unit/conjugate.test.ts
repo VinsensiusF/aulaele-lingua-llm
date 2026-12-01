@@ -52,5 +52,21 @@ describe("conjugate", () => {
   it("rejects input that is not an infinitive", () => {
     expect(isVerb("casa")).toBe(false);
     expect(conjugate("xyz")).toBeNull();
+    for (const v of ["ar", "arse", "ír", "se", "", "  "]) expect(conjugate(v)).toBeNull();
+    expect(conjugate("ir")?.infinitive).toBe("ir");
+    expect(conjugate("irse")?.infinitive).toBe("irse");
+  });
+
+  it("accents the stressed vowel in reunir, prohibir and similar verbs", () => {
+    const pres = (v: string) => conjugate(v)!.tenses.find((t) => t.id === "presente")!.forms.map((f) => f.form);
+    expect(pres("reunir")).toEqual(["reúno", "reúnes", "reúne", "reunimos", "reunís", "reúnen"]);
+    expect(pres("prohibir")[0]).toBe("prohíbo");
+    expect(pres("aislar")[2]).toBe("aísla");
+  });
+
+  it("changes qu to c before o and a (delinquir)", () => {
+    const c = conjugate("delinquir")!;
+    expect(c.tenses.find((t) => t.id === "presente")!.forms[0]).toMatchObject({ form: "delinco", kind: "spelling" });
+    expect(c.tenses.find((t) => t.id === "subj-presente")!.forms[0].form).toBe("delinca");
   });
 });

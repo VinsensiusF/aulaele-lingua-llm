@@ -23,7 +23,7 @@ const STEM: Record<string, "ie" | "ue" | "i"> = Object.fromEntries([...IE.map((v
 
 const YO: Record<string, string> = { hacer: "hago", poner: "pongo", salir: "salgo", valer: "valgo", tener: "tengo", venir: "vengo", decir: "digo", traer: "traigo", caer: "caigo", saber: "sé", caber: "quepo", oír: "oigo", ver: "veo" };
 // Verbs that stress (and write an accent on) the i or u of the stem: envío, continúo.
-const ACCENTED = new Set("enviar confiar guiar esquiar fotografiar vaciar variar ampliar enfriar desviar continuar actuar graduar evaluar situar acentuar".split(" "));
+const ACCENTED = new Set("enviar confiar guiar esquiar fotografiar vaciar variar ampliar enfriar desviar continuar actuar graduar evaluar situar acentuar reunir prohibir rehusar aislar".split(" "));
 
 const PRES_FULL: Record<string, string[]> = {
   ser: ["soy", "eres", "es", "somos", "sois", "son"],
@@ -106,6 +106,7 @@ function join(stem: string, end: string, cls: Cls, mode: Mode) {
   }
   if (cls !== "ar" && "aoáó".includes(f)) {
     if (stem.endsWith("gu") && cls === "ir") return stem.slice(0, -1) + end;
+    if (stem.endsWith("qu") && cls === "ir") return stem.slice(0, -2) + "c" + end; // delinquir → delinco
     if (stem.endsWith("g")) return stem.slice(0, -1) + "j" + end;
     if (stem.endsWith("c")) {
       const before = stem[stem.length - 2] ?? "";
@@ -259,7 +260,8 @@ export function normalizeVerb(input: string) {
 }
 
 export function isVerb(v: string) {
-  return /^[a-záéíóúñü]*(ar|er|ir|ír)(se)?$/.test(v);
+  // A stem is required ("ar" or "arse" alone is not a verb); "ir" is the one verb that is only an ending.
+  return /^(?:[a-záéíóúñü]+(?:ar|er|ir|ír)|ir)(?:se)?$/.test(v);
 }
 
 export function isKnown(inf: string) {

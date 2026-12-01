@@ -1,6 +1,7 @@
 "use client";
 
 import { getSupabase } from "./supabase";
+import { parseAs } from "./store";
 import { addXp } from "./xp";
 import { logSkill, skillOfSection } from "./skills";
 
@@ -12,7 +13,7 @@ const KEY = "st-progress-v1";
 
 function readLocal(): ProgressMap {
   try {
-    return JSON.parse(localStorage.getItem(KEY) || "{}");
+    return parseAs<ProgressMap>(localStorage.getItem(KEY), {});
   } catch {
     return {};
   }

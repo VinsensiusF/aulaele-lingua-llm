@@ -1,5 +1,7 @@
 "use client";
 
+import { parseAs } from "./store";
+
 const KEY = "st-placement-v1";
 
 export function savePlacement(unitId: string | null) {
@@ -11,7 +13,7 @@ export function savePlacement(unitId: string | null) {
 
 export function getPlacement(): { unitId: string | null } | null {
   try {
-    return JSON.parse(localStorage.getItem(KEY) || "null");
+    return parseAs<{ unitId: string | null } | null>(localStorage.getItem(KEY), null);
   } catch {
     return null;
   }

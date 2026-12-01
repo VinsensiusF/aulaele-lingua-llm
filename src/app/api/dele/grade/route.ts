@@ -1,6 +1,7 @@
 import { getExam } from "@/data/dele";
 import { AiNotConfigured, deleGradeSchema, json, type DeleGrade } from "@/lib/ai";
 import { clientIdFrom, takeAiCredit } from "@/lib/ratelimit";
+import { badRequest, readBody, str } from "@/lib/http";
 
 type Body = { examId: string; skill: "writing" | "speaking"; responses: Record<string, string> };
 
@@ -16,14 +17,17 @@ ${skill === "speaking" ? "The answers were transcribed by speech recognition: ig
 Write comments in English (max 2 sentences per task), quote Spanish exactly, at most 4 corrections per task. summary: 2-3 sentences in English with the main thing to improve.`;
 
 export async function POST(req: Request) {
-  const body = (await req.json()) as Body;
+  const raw = await readBody(req);
+  if (!raw) return badRequest();
+  const responses = raw.responses && typeof raw.responses === "object" ? (raw.responses as Record<string, unknown>) : {};
+  const body: Body = { examId: str(raw.examId), skill: raw.skill === "speaking" ? "speaking" : raw.skill === "writing" ? "writing" : ("" as Body["skill"]), responses: {} };
   const exam = getExam(body.examId);
   if (!exam || (body.skill !== "writing" && body.skill !== "speaking")) return Response.json({ error: "Unknown exam" }, { status: 404 });
 
   const credit = takeAiCredit(clientIdFrom(req));
   if (!credit.ok) return Response.json({ error: "Daily AI limit reached. Try again tomorrow." }, { status: 429 });
 
-  const answer = (id: string) => String(body.responses?.[id] ?? "").slice(0, 3000) || "(no answer)";
+  const answer = (id: string) => str(responses[id]).slice(0, 3000) || "(no answer)";
   const prompt =
     body.skill === "writing"
       ? exam.writing.tasks
@@ -37,8 +41,8 @@ export async function POST(req: Request) {
   try {
     const grade = await json<DeleGrade>(SYSTEM(body.skill), prompt, deleGradeSchema);
     // Each task has 4 criteria × 3 = 12 raw points; scale the paper to 25 like the real exam.
-    const raw = grade.tasks.reduce((n, t) => n + clamp(t.adequacy) + clamp(t.coherence) + clamp(t.accuracy) + clamp(t.range), 0);
-    grade.points = Math.round((raw / (taskCount * 12)) * 25 * 10) / 10;
+    const total = (Array.isArray(grade.tasks) ? grade.tasks : []).reduce((n, t) => n + clamp(t.adequacy) + clamp(t.coherence) + clamp(t.accuracy) + clamp(t.range), 0);
+    grade.points = Math.round((total / (taskCount * 12)) * 25 * 10) / 10;
     return Response.json({ grade });
   } catch (e) {
     if (e instanceof AiNotConfigured) return Response.json({ error: "AI is not configured on this server (GEMINI_API_KEY missing)." }, { status: 503 });

@@ -51,3 +51,36 @@ test("group sort scores a perfect sort", async ({ page, errors }) => {
   await page.getByRole("button", { name: "Check" }).click();
   await expect(page.getByText("18 / 18 in the right group")).toBeVisible();
 });
+
+test("live quiz: a player who reloads rejoins as the same player", async ({ page, context, errors }) => {
+  void errors;
+  await muteSpeech(page);
+  await page.goto("/live");
+  await page.getByRole("button", { name: /Host a game/ }).click();
+  await page.getByRole("button", { name: "Create room" }).click();
+  const code = (await page.getByTestId("room-code").textContent())!.trim();
+
+  const p = await context.newPage();
+  const join = async () => {
+    await p.goto(`/live?code=${code}`);
+    await p.getByLabel("Your nickname").fill("Lucía");
+    await p.getByRole("button", { name: "Join" }).click();
+    await expect(p.getByTestId("player-wait")).toHaveText(/Waiting for the host/);
+  };
+  await join();
+  await expect(page.getByText("1 player")).toBeVisible();
+  await join(); // a reload in the same tab
+  await page.waitForTimeout(500);
+  await expect(page.getByText("1 player")).toBeVisible();
+  await expect(page.getByText("2 players")).toHaveCount(0);
+});
+
+test("live quiz: a wrong code tells the player no game was found", async ({ page, errors }) => {
+  void errors;
+  await page.goto("/live?code=000000");
+  await page.getByLabel("Your nickname").fill("Marco");
+  await page.getByRole("button", { name: "Join" }).click();
+  await expect(page.getByTestId("player-not-found")).toBeVisible({ timeout: 15_000 });
+  await page.getByRole("button", { name: "Try another code" }).click();
+  await expect(page.getByRole("button", { name: "Join" })).toBeVisible();
+});

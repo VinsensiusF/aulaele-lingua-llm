@@ -29,7 +29,7 @@ export function activityWeeks(days: string[], today: string, weeks = 12) {
 }
 
 /** Oldest-first scores for a skill's recent results (stored newest first). */
-export const trend = (entries: { pct: number; at: number }[] | undefined) => [...(entries ?? [])].reverse();
+export const trend = (entries: { pct: number; at: number }[] | undefined) => (Array.isArray(entries) ? [...entries].reverse() : []);
 
 /** Mistakes grouped by where they happened, most first. `open` counts ones not yet fixed. */
 export function mistakesBySource(mistakes: Record<string, Mistake>) {
