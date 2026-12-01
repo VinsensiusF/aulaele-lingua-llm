@@ -30,6 +30,7 @@ test("review deck: add unit words, flip and rate a card", async ({ page, errors 
   await page.getByRole("tab", { name: "Vocabulary" }).click();
   await page.getByRole("button", { name: /to my review deck/ }).click();
   await page.goto("/review");
+  await expect(page.getByRole("button", { name: "Show answer" })).toBeVisible();
   const due = Number(await page.getByTestId("due-count").textContent());
   expect(due).toBeGreaterThan(5);
   await page.getByRole("button", { name: "Show answer" }).click();

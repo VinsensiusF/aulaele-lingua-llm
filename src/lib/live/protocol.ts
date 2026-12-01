@@ -20,5 +20,5 @@ export function points(correct: boolean, msLeft: number, msTotal: number) {
   return Math.round(500 + 500 * Math.max(0, Math.min(1, msLeft / msTotal)));
 }
 
-export const COLORS = ["#e11d48", "#2563eb", "#ca8a04", "#16a34a"]; // option tiles: red, blue, amber, green
+export const COLORS = ["#be123c", "#1d4ed8", "#a16207", "#15803d"]; // option tiles: red, blue, amber, green
 export const SHAPES = ["▲", "◆", "●", "■"];

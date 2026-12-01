@@ -10,6 +10,7 @@
   --accent: #c2410c;
   --good: #15803d;
   --bad: #b91c1c;
+  --on-accent: #ffffff;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -23,6 +24,7 @@
     --accent: #fb923c;
     --good: #4ade80;
     --bad: #f87171;
+    --on-accent: #1c1b19; /* dark text on the lighter orange keeps 4.5:1 contrast */
   }
 }
 
@@ -36,6 +38,7 @@
   --color-accent: var(--accent);
   --color-good: var(--good);
   --color-bad: var(--bad);
+  --color-on-accent: var(--on-accent);
   --font-sans: var(--font-geist-sans);
 }
 
@@ -44,9 +47,15 @@ body {
   color: var(--foreground);
 }
 
+/* Visible keyboard focus everywhere, not only on inputs. */
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
 @layer components {
   .btn-primary {
-    @apply inline-flex items-center rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-white hover:opacity-90 disabled:opacity-40;
+    @apply inline-flex items-center rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-on-accent hover:opacity-90 disabled:opacity-40;
   }
   .btn-secondary {
     @apply inline-flex items-center rounded-lg border border-line px-4 py-2 text-sm font-medium hover:bg-soft disabled:opacity-40;
@@ -58,6 +67,6 @@ body {
     @apply inline-flex cursor-pointer items-center rounded-full border border-line bg-surface px-3 py-1.5 text-sm hover:border-accent disabled:cursor-default disabled:opacity-50;
   }
   .chip-on {
-    @apply border-accent bg-accent text-white;
+    @apply border-accent bg-accent text-on-accent;
   }
 }

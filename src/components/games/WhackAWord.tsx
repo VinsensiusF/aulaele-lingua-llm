@@ -83,7 +83,7 @@ function Round({ set, onAgain, onExit }: { set: SortSet; onAgain: () => void; on
     <div className="space-y-4">
       <div className="text-center">
         <span className="text-sm text-muted">Hit only:</span>{" "}
-        <span lang="es" className="rounded-lg bg-accent px-3 py-1 text-lg font-bold text-white" data-testid="whack-target">{set.groups[target].name}</span>
+        <span lang="es" className="rounded-lg bg-accent px-3 py-1 text-lg font-bold text-on-accent" data-testid="whack-target">{set.groups[target].name}</span>
       </div>
       <div className="flex items-center justify-between text-sm">
         <span className={`font-mono text-lg ${left <= 10 ? "text-bad" : ""}`}>⏱ {left}s</span>
